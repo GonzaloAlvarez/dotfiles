@@ -18,7 +18,7 @@ what gets installed; Seshat tracks which bundle owns every file and JSON key in
 ./seshat remove <bundle> [--yes]     # remove an optional bundle (default cannot be removed)
 ```
 
-The `seshat` launcher is a sh+python polyglot: it builds a throwaway virtualenv under
+The `seshat` launcher is a sh+python polyglot: it builds a throwaway venv (stdlib `python -m venv` when `ensurepip` is importable, else upstream's `virtualenv.pyz` — whose latest build dropped Python 3.9 in 2026-12, hence the preference) under
 `.seshat/venv` (Jinja2 + PyYAML, pinned inline), re-executes itself inside it, and deletes the
 venv on every exit path. Offline it falls back to the system python if the deps happen to be
 importable.

@@ -58,13 +58,35 @@ if not in_venv:
     shutil.rmtree(VENV, ignore_errors=True)
     pyz = os.path.join(SESHAT_DIR, "virtualenv.pyz")
     try:
-        urlretrieve("https://bootstrap.pypa.io/virtualenv.pyz", pyz)
-        subprocess.run(
-            [sys.executable, pyz, "--quiet", VENV],
-            check=True,
-            stdout=subprocess.DEVNULL,
-        )
-        os.remove(pyz)
+        # Prefer the stdlib venv (needs ensurepip: macOS CLT python, python.org,
+        # Homebrew, Debian with python3-venv). The upstream virtualenv.pyz is
+        # only the fallback for interpreters without ensurepip: it tracks the
+        # latest virtualenv, which dropped Python 3.9 in 2026-12 while the
+        # fleet still has 3.9 boxes (klaus's CLT python, Raspbian 11), and the
+        # per-version bootstrap URLs serve that same latest build.
+        try:
+            import ensurepip  # noqa: F401
+        except ImportError:
+            ensurepip = None
+        made = False
+        if ensurepip is not None:
+            try:
+                subprocess.run(
+                    [sys.executable, "-m", "venv", VENV],
+                    check=True,
+                    stdout=subprocess.DEVNULL,
+                )
+                made = os.path.exists(VENV_PY)
+            except subprocess.CalledProcessError:
+                shutil.rmtree(VENV, ignore_errors=True)
+        if not made:
+            urlretrieve("https://bootstrap.pypa.io/virtualenv.pyz", pyz)
+            subprocess.run(
+                [sys.executable, pyz, "--quiet", VENV],
+                check=True,
+                stdout=subprocess.DEVNULL,
+            )
+            os.remove(pyz)
         subprocess.run([VENV_PY, "-m", "pip", "install", "--quiet"] + DEPS, check=True)
     except BaseException:
         shutil.rmtree(VENV, ignore_errors=True)

@@ -352,7 +352,8 @@ def test_real_localllm_server_slots45_and_shards_defaults():
                  "model5_hf_repo", "model5_file", "model5_sha256", "model5_alias", "model5_args",
                  "model4_mmproj_file", "model4_mmproj_sha256", "model5_mmproj_file", "model5_mmproj_sha256",
                  "model_hf_dir", "model_shards", "model2_hf_dir", "model2_shards", "model3_hf_dir",
-                 "model3_shards", "model4_hf_dir", "model4_shards", "model5_hf_dir", "model5_shards"):
+                 "model3_shards", "model4_hf_dir", "model4_shards", "model5_hf_dir", "model5_shards",
+                 "wired_limit_mb"):
         assert b.variables[name].default == "", name
 
 
@@ -360,8 +361,11 @@ def test_real_localllm_config_template_slots45_shards(tmp_path):
     src = "bundles/localllm.server/files/localllm-config.j2"
     single = _render_real("localllm.server", src, {}, DARWIN, tmp_path).decode()
     for line in ("MODEL4_ALIAS=\n", "MODEL5_ALIAS=\n", "MODEL4_ARGS=''\n", "MODEL5_ARGS=''\n",
-                 "MODEL4_MMPROJ_FILE=\n", "MODEL_HF_DIR=\n", "MODEL_SHARDS=''\n", "MODEL5_SHARDS=''\n"):
+                 "MODEL4_MMPROJ_FILE=\n", "MODEL_HF_DIR=\n", "MODEL_SHARDS=''\n", "MODEL5_SHARDS=''\n",
+                 "WIRED_LIMIT_MB=\n"):
         assert line in single, line
+    wired = _render_real("localllm.server", src, {"wired_limit_mb": "31744"}, DARWIN, tmp_path).decode()
+    assert "WIRED_LIMIT_MB=31744\n" in wired
 
     shard = "Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf:419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
     five = _render_real(
@@ -405,7 +409,8 @@ def test_real_llm_client_qwen4_and_ergo_rows_and_direct_aliases_45(tmp_path):
     qsrc = "bundles/llm.client/files/qwen-settings.json.j2"
     qwen = json.loads(_render_real("llm.client", qsrc, {}, LINUX, tmp_path))
     by_id = {p["id"]: p for p in qwen["modelProviders"]["openai"]}
-    assert by_id["qwen4-klaus"]["generationConfig"]["contextWindowSize"] == 65536
+    assert by_id["qwen4-klaus"]["generationConfig"]["contextWindowSize"] == 500000
+    assert by_id["qwen4-klaus-think"]["generationConfig"]["contextWindowSize"] == 500000
     assert by_id["ergo"]["generationConfig"]["contextWindowSize"] == 1000000
     assert by_id["ergo"]["generationConfig"]["samplingParams"]["max_tokens"] == 32768
 
@@ -423,6 +428,7 @@ def test_real_llm_client_qwen4_and_ergo_rows_and_direct_aliases_45(tmp_path):
     oc = json.loads(_render_real("llm.client", osrc, {}, LINUX, tmp_path))
     models = oc["provider"]["llmrouter"]["models"]
     assert models["qwen4-klaus"]["attachment"] is True and models["qwen4-klaus"]["reasoning"] is False
+    assert models["qwen4-klaus"]["limit"] == {"context": 500000, "output": 8192}
     assert models["qwen4-klaus-think"]["reasoning"] is True
     assert models["ergo"]["limit"] == {"context": 1000000, "output": 32768}
     assert models["ergo"]["reasoning"] is True and models["ergo"]["attachment"] is False

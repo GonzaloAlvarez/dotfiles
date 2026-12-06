@@ -15,13 +15,15 @@ FLASH_ATTN=on
 KV_QUANT={{ vars.kv_quant }}
 SPEC_TYPE={{ vars.spec_type }}
 EXTRA_ARGS=
-# Router mode (up to three model ids from one llama-server) is on when
-# MODEL2_ALIAS or MODEL3_ALIAS is set; an empty MODEL2_FILE/MODEL3_FILE = slot
-# 1's GGUF under another alias. MODEL_ARGS / MODEL2_ARGS / MODEL3_ARGS hold that
-# alias' llama-server options as space-separated key=value tokens (long flag
-# names without dashes); single-quoted because JSON values such as
-# chat-template-kwargs carry double quotes. MODEL*_MMPROJ_FILE = vision
-# projector for that slot (pulled from the slot's repo, served with --mmproj).
+# Router mode (up to five model ids from one llama-server) is on when any of
+# MODEL2_ALIAS … MODEL5_ALIAS is set; an empty MODELn_FILE = slot 1's GGUF under
+# another alias. MODEL_ARGS / MODEL2_ARGS … hold that alias' llama-server
+# options as space-separated key=value tokens (long flag names without dashes);
+# single-quoted because JSON values such as chat-template-kwargs carry double
+# quotes. MODEL*_MMPROJ_FILE = vision projector for that slot (pulled from the
+# slot's repo root, served with --mmproj). MODEL*_HF_DIR = subfolder of the HF
+# repo holding a multi-part GGUF (URL only; files land flat in the models dir);
+# MODEL*_SHARDS = its extra parts as space-separated file:sha256 tokens.
 MODEL2_HF_REPO={{ vars.model2_hf_repo }}
 MODEL2_FILE={{ vars.model2_file }}
 MODEL2_SHA256={{ vars.model2_sha256 }}
@@ -30,15 +32,39 @@ MODEL3_HF_REPO={{ vars.model3_hf_repo }}
 MODEL3_FILE={{ vars.model3_file }}
 MODEL3_SHA256={{ vars.model3_sha256 }}
 MODEL3_ALIAS={{ vars.model3_alias }}
+MODEL4_HF_REPO={{ vars.model4_hf_repo }}
+MODEL4_FILE={{ vars.model4_file }}
+MODEL4_SHA256={{ vars.model4_sha256 }}
+MODEL4_ALIAS={{ vars.model4_alias }}
+MODEL5_HF_REPO={{ vars.model5_hf_repo }}
+MODEL5_FILE={{ vars.model5_file }}
+MODEL5_SHA256={{ vars.model5_sha256 }}
+MODEL5_ALIAS={{ vars.model5_alias }}
 MODEL_ARGS='{{ vars.model_args }}'
 MODEL2_ARGS='{{ vars.model2_args }}'
 MODEL3_ARGS='{{ vars.model3_args }}'
+MODEL4_ARGS='{{ vars.model4_args }}'
+MODEL5_ARGS='{{ vars.model5_args }}'
 MODEL_MMPROJ_FILE={{ vars.model_mmproj_file }}
 MODEL_MMPROJ_SHA256={{ vars.model_mmproj_sha256 }}
 MODEL2_MMPROJ_FILE={{ vars.model2_mmproj_file }}
 MODEL2_MMPROJ_SHA256={{ vars.model2_mmproj_sha256 }}
 MODEL3_MMPROJ_FILE={{ vars.model3_mmproj_file }}
 MODEL3_MMPROJ_SHA256={{ vars.model3_mmproj_sha256 }}
+MODEL4_MMPROJ_FILE={{ vars.model4_mmproj_file }}
+MODEL4_MMPROJ_SHA256={{ vars.model4_mmproj_sha256 }}
+MODEL5_MMPROJ_FILE={{ vars.model5_mmproj_file }}
+MODEL5_MMPROJ_SHA256={{ vars.model5_mmproj_sha256 }}
+MODEL_HF_DIR={{ vars.model_hf_dir }}
+MODEL_SHARDS='{{ vars.model_shards }}'
+MODEL2_HF_DIR={{ vars.model2_hf_dir }}
+MODEL2_SHARDS='{{ vars.model2_shards }}'
+MODEL3_HF_DIR={{ vars.model3_hf_dir }}
+MODEL3_SHARDS='{{ vars.model3_shards }}'
+MODEL4_HF_DIR={{ vars.model4_hf_dir }}
+MODEL4_SHARDS='{{ vars.model4_shards }}'
+MODEL5_HF_DIR={{ vars.model5_hf_dir }}
+MODEL5_SHARDS='{{ vars.model5_shards }}'
 SERVER_ENV='{{ vars.server_env }}'
 SLEEP_IDLE={{ vars.sleep_idle }}
 MODELS_MAX={{ vars.models_max }}

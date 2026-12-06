@@ -5,14 +5,17 @@ description: >
   flags, and bind address). Requires gear com/localllm on PATH first: run
   `localllm --version` once so gear lazy-installs it. Bind 127.0.0.1 serves
   this machine only; --set bind=0.0.0.0 serves remote clients (see the
-  client bundle llm.qwen.local and its server_host variable). Setting
-  model2_alias (or model3_alias) switches the wrapper to llama-server ROUTER
-  mode: up to three model ids from one process — slot 1's GGUF under another
-  alias with different options when model2_file/model3_file is empty, or
-  their own GGUF. Per-alias llama-server options go in model_args /
-  model2_args / model3_args as space-separated key=value tokens (long flag
-  names, no dashes). model*_mmproj_file names a vision projector GGUF from
-  the slot's repo (pulled and served with --mmproj). On Linux the bundle also
+  client bundle llm.client and its local_host variable). Setting any of
+  model2_alias … model5_alias switches the wrapper to llama-server ROUTER
+  mode: up to five model ids from one process — slot 1's GGUF under another
+  alias with different options when modelN_file is empty, or their own
+  GGUF. Per-alias llama-server options go in model_args / model2_args … as
+  space-separated key=value tokens (long flag names, no dashes).
+  model*_mmproj_file names a vision projector GGUF from the slot's repo
+  (pulled and served with --mmproj). model*_hf_dir + model*_shards describe
+  a multi-part GGUF kept in a repo subfolder (gear localllm 1.6.0): the
+  subfolder for the URL and the extra parts as file:sha256 tokens; files
+  land flat in the models dir. On Linux the bundle also
   installs a systemd --user unit; enable it by hand with
   `systemctl --user enable --now localllm` (+ `sudo loginctl enable-linger`).
 automatic: false
@@ -114,6 +117,74 @@ variables:
   model3_args:
     type: string
     default: ""
+  # Slots 4 and 5 (gear localllm 1.6.0), same contract as slot 3. First use:
+  # Qwen4-35B-A3B on klaus as a code alias (reasoning off) and a think alias
+  # (reasoning-effort=low — the Qwen4 template accepts off|low|high|xhigh).
+  model4_hf_repo:
+    type: string
+    default: ""
+  model4_file:
+    type: string
+    default: ""
+  model4_sha256:
+    type: string
+    default: ""
+  model4_alias:
+    type: string
+    default: ""
+  model4_args:
+    type: string
+    default: ""
+  model5_hf_repo:
+    type: string
+    default: ""
+  model5_file:
+    type: string
+    default: ""
+  model5_sha256:
+    type: string
+    default: ""
+  model5_alias:
+    type: string
+    default: ""
+  model5_args:
+    type: string
+    default: ""
+  # Multi-part GGUFs in a repo subfolder (gear localllm 1.6.0): model*_hf_dir
+  # is the subfolder the slot's file is fetched from (URL only; every file
+  # lands flat in the models dir, where llama-server finds sibling parts by
+  # their -0000N-of-0000M names); model*_shards lists the extra parts as
+  # space-separated file:sha256 tokens pulled from the same repo/dir.
+  model_hf_dir:
+    type: string
+    default: ""
+  model_shards:
+    type: string
+    default: ""
+  model2_hf_dir:
+    type: string
+    default: ""
+  model2_shards:
+    type: string
+    default: ""
+  model3_hf_dir:
+    type: string
+    default: ""
+  model3_shards:
+    type: string
+    default: ""
+  model4_hf_dir:
+    type: string
+    default: ""
+  model4_shards:
+    type: string
+    default: ""
+  model5_hf_dir:
+    type: string
+    default: ""
+  model5_shards:
+    type: string
+    default: ""
   # Optional vision projector per slot (file name in that slot's HF repo +
   # its sha256); empty = text only (single mode passes --no-mmproj).
   model_mmproj_file:
@@ -132,6 +203,18 @@ variables:
     type: string
     default: ""
   model3_mmproj_sha256:
+    type: string
+    default: ""
+  model4_mmproj_file:
+    type: string
+    default: ""
+  model4_mmproj_sha256:
+    type: string
+    default: ""
+  model5_mmproj_file:
+    type: string
+    default: ""
+  model5_mmproj_sha256:
     type: string
     default: ""
   # Space-separated NAME=VALUE pairs exported before llama-server starts,

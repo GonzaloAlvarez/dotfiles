@@ -62,7 +62,7 @@ origins (no network).
   with optional direct llama-server entries via `--set local_host=…`; it replaced
   `llm.claude.bedrock` and `llm.qwen.local` on 2026-10-18 (Bedrock and the local servers are
   router rows now). `localllm.server` renders the gear `localllm` server config — single or
-  two-alias router mode — plus a Linux `systemd --user` unit.
+  router mode with up to five aliases — plus a Linux `systemd --user` unit.
 - Manifests are strict YAML (unknown fields are errors). Source paths are repo-root-relative.
 
 ### Operations

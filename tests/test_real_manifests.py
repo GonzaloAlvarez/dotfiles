@@ -342,3 +342,95 @@ def test_real_llm_client_opencode_template(tmp_path):
     assert local["options"]["headerTimeout"] == 1800000
     assert list(local["models"]) == ["qwen3.8-27b-code", "qwen3.8-27b-think", "inkling-2-mini"]
     assert local["models"]["qwen3.8-27b-code"]["limit"]["context"] == 32768
+
+
+def test_real_localllm_server_slots45_and_shards_defaults():
+    bundles = manifest.load_bundles(REPO)
+    b = bundles["localllm.server"]
+    # slots 4/5 and the multi-part keys are opt-in; defaults change nothing on existing boxes
+    for name in ("model4_hf_repo", "model4_file", "model4_sha256", "model4_alias", "model4_args",
+                 "model5_hf_repo", "model5_file", "model5_sha256", "model5_alias", "model5_args",
+                 "model4_mmproj_file", "model4_mmproj_sha256", "model5_mmproj_file", "model5_mmproj_sha256",
+                 "model_hf_dir", "model_shards", "model2_hf_dir", "model2_shards", "model3_hf_dir",
+                 "model3_shards", "model4_hf_dir", "model4_shards", "model5_hf_dir", "model5_shards"):
+        assert b.variables[name].default == "", name
+
+
+def test_real_localllm_config_template_slots45_shards(tmp_path):
+    src = "bundles/localllm.server/files/localllm-config.j2"
+    single = _render_real("localllm.server", src, {}, DARWIN, tmp_path).decode()
+    for line in ("MODEL4_ALIAS=\n", "MODEL5_ALIAS=\n", "MODEL4_ARGS=''\n", "MODEL5_ARGS=''\n",
+                 "MODEL4_MMPROJ_FILE=\n", "MODEL_HF_DIR=\n", "MODEL_SHARDS=''\n", "MODEL5_SHARDS=''\n"):
+        assert line in single, line
+
+    shard = "Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf:419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+    five = _render_real(
+        "localllm.server", src,
+        {"model2_alias": "qwen3.8-27b-think",
+         "model3_hf_repo": "ggml-org/Inkling-2-Mini-GGUF", "model3_file": "Inkling-2-Mini-IQ4_NL.gguf",
+         "model3_alias": "inkling-2-mini",
+         "model4_hf_repo": "unsloth/Qwen4-35B-A3B-GGUF", "model4_hf_dir": "UD-IQ4_XS",
+         "model4_file": "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf", "model4_shards": shard,
+         "model4_alias": "qwen4-35b-a3b-code", "model4_mmproj_file": "mmproj-BF16.gguf",
+         "model4_args": "reasoning=off temp=0.7 override-tensor=per_layer_token_embd=CPU",
+         "model5_hf_repo": "unsloth/Qwen4-35B-A3B-GGUF", "model5_hf_dir": "UD-IQ4_XS",
+         "model5_file": "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf", "model5_shards": shard,
+         "model5_alias": "qwen4-35b-a3b-think", "model5_args": "reasoning-effort=low temp=1.0"},
+        DARWIN, tmp_path,
+    ).decode()
+    assert "MODEL4_HF_REPO=unsloth/Qwen4-35B-A3B-GGUF\n" in five
+    assert "MODEL4_HF_DIR=UD-IQ4_XS\n" in five
+    assert "MODEL4_FILE=Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf\n" in five
+    assert "MODEL4_SHARDS='" + shard + "'\n" in five
+    assert "MODEL4_ALIAS=qwen4-35b-a3b-code\n" in five
+    assert "MODEL4_MMPROJ_FILE=mmproj-BF16.gguf\n" in five
+    assert "MODEL4_ARGS='reasoning=off temp=0.7 override-tensor=per_layer_token_embd=CPU'\n" in five
+    assert "MODEL5_ALIAS=qwen4-35b-a3b-think\n" in five
+    assert "MODEL5_ARGS='reasoning-effort=low temp=1.0'\n" in five
+    assert "MODEL5_SHARDS='" + shard + "'\n" in five
+
+
+def test_real_llm_client_qwen4_and_ergo_rows_and_direct_aliases_45(tmp_path):
+    import json
+
+    bundles = manifest.load_bundles(REPO)
+    assert bundles["llm.client"].variables["local_alias4"].default == ""
+    assert bundles["llm.client"].variables["local_alias5"].default == ""
+
+    claude = json.loads(_render_real("llm.client", "bundles/llm.client/files/claude-settings.json.j2", {}, LINUX, tmp_path))
+    by_model = {o["model"]: o for o in claude["modelPicker"]["options"]}
+    for m in ("qwen4-klaus", "qwen4-klaus-think", "ergo"):
+        assert m in by_model and "behavesAs" not in by_model[m], m
+
+    qsrc = "bundles/llm.client/files/qwen-settings.json.j2"
+    qwen = json.loads(_render_real("llm.client", qsrc, {}, LINUX, tmp_path))
+    by_id = {p["id"]: p for p in qwen["modelProviders"]["openai"]}
+    assert by_id["qwen4-klaus"]["generationConfig"]["contextWindowSize"] == 65536
+    assert by_id["ergo"]["generationConfig"]["contextWindowSize"] == 1000000
+    assert by_id["ergo"]["generationConfig"]["samplingParams"]["max_tokens"] == 32768
+
+    direct = json.loads(_render_real(
+        "llm.client", qsrc,
+        {"local_host": "127.0.0.1", "local_alias3": "inkling-2-mini",
+         "local_alias4": "qwen4-35b-a3b-code", "local_alias5": "qwen4-35b-a3b-think"}, DARWIN, tmp_path))
+    d_entries = [p for p in direct["modelProviders"]["openai"] if p["envKey"] == "LOCAL_LLAMA_API_KEY"]
+    assert [p["id"] for p in d_entries] == ["qwen3.8-27b-code", "qwen3.8-27b-think", "inkling-2-mini",
+                                             "qwen4-35b-a3b-code", "qwen4-35b-a3b-think"]
+    assert d_entries[3]["generationConfig"]["samplingParams"]["temperature"] == 0.7
+    assert d_entries[4]["generationConfig"]["samplingParams"]["top_p"] == 0.95
+
+    osrc = "bundles/llm.client/files/opencode.json.j2"
+    oc = json.loads(_render_real("llm.client", osrc, {}, LINUX, tmp_path))
+    models = oc["provider"]["llmrouter"]["models"]
+    assert models["qwen4-klaus"]["attachment"] is True and models["qwen4-klaus"]["reasoning"] is False
+    assert models["qwen4-klaus-think"]["reasoning"] is True
+    assert models["ergo"]["limit"] == {"context": 1000000, "output": 32768}
+    assert models["ergo"]["reasoning"] is True and models["ergo"]["attachment"] is False
+    oc_direct = json.loads(_render_real(
+        "llm.client", osrc,
+        {"local_host": "127.0.0.1", "local_alias3": "inkling-2-mini",
+         "local_alias4": "qwen4-35b-a3b-code", "local_alias5": "qwen4-35b-a3b-think"}, DARWIN, tmp_path))
+    local = oc_direct["provider"]["local"]["models"]
+    assert list(local) == ["qwen3.8-27b-code", "qwen3.8-27b-think", "inkling-2-mini",
+                           "qwen4-35b-a3b-code", "qwen4-35b-a3b-think"]
+    assert local["qwen4-35b-a3b-code"]["attachment"] is True and local["qwen4-35b-a3b-code"]["reasoning"] is False

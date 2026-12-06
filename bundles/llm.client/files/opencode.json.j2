@@ -15,6 +15,8 @@
   ["qwen-klaus",             "Qwen3.8-27B on klaus",                             65536,   8192,  false, false],
   ["qwen-klaus-think",       "Qwen3.8-27B thinking on klaus",                    65536,   8192,  true,  false],
   ["inkling-klaus",          "Inkling 2 Mini on klaus (vision)",                 65536,   8192,  true,  true],
+  ["qwen4-klaus",            "Qwen4 35B-A3B on klaus (vision)",                  65536,   8192,  false, true],
+  ["qwen4-klaus-think",      "Qwen4 35B-A3B thinking on klaus (vision)",         65536,   8192,  true,  true],
   ["qwen-minerva",           "Qwen3.8-27B on minerva",                           32768,   8192,  false, false],
   ["inkling-minerva",        "Inkling 2 Mini Unbound on minerva (vision)",       32768,   8192,  true,  true],
   ["qwen-minerva-think",     "Qwen3.8-27B thinking on minerva",                  32768,   8192,  true,  false],
@@ -24,6 +26,7 @@
   ["claude-sonnet",          "Claude Sonnet (Bedrock)",                          200000,  32000, true,  true],
   ["claude-haiku",           "Claude Haiku (Bedrock)",                           200000,  8192,  false, true],
   ["gpt-5.5",                "GPT-5.5 (Bedrock)",                                200000,  32000, true,  false],
+  ["ergo",                   "Amazon Ergo 1.0 (Bedrock)",                        1000000, 32768, true,  false],
   ["gemini-hydrogen",        "Gemini 4 Hydrogen (Google)",                       1048576, 65536, true,  true],
   ["nova-2-lite",            "Nova 2 Lite (Amazon)",                             1000000, 65536, true,  false],
   ["nova-pro",               "Nova Pro (Amazon)",                                300000,  10000, false, true],
@@ -56,7 +59,9 @@
       "models": {
 {{ model(vars.local_alias, vars.local_alias ~ " (direct)", vars.local_ctx, 8192, false, false) }}{% if vars.local_alias2 %},
 {{ model(vars.local_alias2, vars.local_alias2 ~ " (direct)", vars.local_ctx, 8192, true, false) }}{% endif %}{% if vars.local_alias3 %},
-{{ model(vars.local_alias3, vars.local_alias3 ~ " (direct)", vars.local_ctx, 8192, true, true) }}{% endif %}
+{{ model(vars.local_alias3, vars.local_alias3 ~ " (direct)", vars.local_ctx, 8192, true, true) }}{% endif %}{% if vars.local_alias4 %},
+{{ model(vars.local_alias4, vars.local_alias4 ~ " (direct)", vars.local_ctx, 8192, false, true) }}{% endif %}{% if vars.local_alias5 %},
+{{ model(vars.local_alias5, vars.local_alias5 ~ " (direct)", vars.local_ctx, 8192, true, true) }}{% endif %}
       }
     }{% endif %}
   }

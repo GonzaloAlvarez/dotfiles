@@ -188,7 +188,7 @@ def test_real_llm_client_claude_template(tmp_path):
     ids = [o["model"] for o in picker["options"]]
     assert ids[0] == "auto"
     for m in ("deepseek-flash", "claude-opus", "claude-sonnet", "qwen-local",
-              "qwen-klaus", "qwen-minerva", "qwen-travelblock", "gpt-5.5",
+              "qwen4-klaus", "qwen4-minerva", "qwen-travelblock", "gpt-5.5",
               "nova-2-lite", "nova-pro"):
         assert m in ids, m
     assert all(o["label"] and o["description"] for o in picker["options"])
@@ -218,7 +218,7 @@ def test_real_llm_client_qwen_template(tmp_path):
     entries = doc["modelProviders"]["openai"]
     ids = [m["id"] for m in entries]
     assert ids[:3] == ["auto", "auto-claude", "deepseek-flash"]
-    for m in ("qwen-local", "qwen-think", "qwen-klaus", "qwen-minerva", "qwen-travelblock",
+    for m in ("qwen-local", "qwen-think", "qwen4-klaus", "qwen4-minerva", "qwen-travelblock",
               "qwen-travelblock-think", "claude-opus", "claude-haiku", "gpt-5.5",
               "nova-2-lite", "nova-micro"):
         assert m in ids, m
@@ -226,8 +226,10 @@ def test_real_llm_client_qwen_template(tmp_path):
     assert {m["envKey"] for m in entries} == {"LLM_ROUTER_API_KEY"}
     by_id = {m["id"]: m for m in entries}
     assert by_id["deepseek-flash"]["generationConfig"]["contextWindowSize"] == 1000000
-    assert by_id["qwen-klaus"]["generationConfig"]["contextWindowSize"] == 65536
-    assert by_id["qwen-minerva"]["generationConfig"]["contextWindowSize"] == 32768
+    assert by_id["qwen4-klaus"]["generationConfig"]["contextWindowSize"] == 500000
+    assert by_id["qwen4-minerva"]["generationConfig"]["contextWindowSize"] == 500000
+    assert by_id["qwen-travelblock"]["generationConfig"]["contextWindowSize"] == 32768
+    assert "qwen-klaus" not in by_id and "qwen-minerva" not in by_id
     assert by_id["nova-2-lite"]["generationConfig"]["contextWindowSize"] == 1000000
     assert doc["primaryModel"] == "auto"
     assert doc["model"] == {"name": "auto", "baseUrl": "https://llmrouter.lab.gn.al/v1"}
@@ -326,17 +328,18 @@ def test_real_llm_client_opencode_template(tmp_path):
     assert r["options"]["baseURL"] == "https://llmrouter.lab.gn.al/v1"
     assert r["options"]["headerTimeout"] == 1800000 and r["options"]["chunkTimeout"] == 1800000
     models = r["models"]
-    for row in ("auto", "deepseek-flash", "qwen-klaus", "inkling-klaus", "claude-sonnet", "nova-micro"):
+    for row in ("auto", "deepseek-flash", "qwen4-klaus", "qwen4-minerva", "inkling-klaus", "claude-sonnet", "nova-micro"):
         assert models[row]["tool_call"] is True
-    assert models["qwen-klaus"]["limit"] == {"context": 65536, "output": 8192}
+    assert models["qwen4-klaus"]["limit"] == {"context": 500000, "output": 8192}
+    assert models["qwen4-minerva"]["limit"] == {"context": 500000, "output": 8192}
     assert models["inkling-klaus"]["attachment"] is True and models["inkling-klaus"]["reasoning"] is True
-    assert models["qwen-klaus"]["reasoning"] is False
+    assert models["qwen4-klaus"]["reasoning"] is False and "qwen-klaus" not in models
 
     direct = json.loads(_render_real(
         "llm.client", src,
-        {"local_host": "127.0.0.1", "local_alias3": "inkling-2-mini", "default_model": "qwen-klaus"},
+        {"local_host": "127.0.0.1", "local_alias3": "inkling-2-mini", "default_model": "qwen4-klaus"},
         DARWIN, tmp_path))
-    assert direct["model"] == "llmrouter/qwen-klaus"
+    assert direct["model"] == "llmrouter/qwen4-klaus"
     local = direct["provider"]["local"]
     assert local["options"]["baseURL"] == "http://127.0.0.1:8080/v1"
     assert local["options"]["headerTimeout"] == 1800000

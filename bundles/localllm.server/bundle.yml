@@ -233,7 +233,9 @@ variables:
   # macOS only (gear localllm 1.6.1): Metal wired-memory ceiling in MB
   # (sysctl iogpu.wired_limit_mb, default ~75 % of RAM). `localllm serve`
   # re-applies it with sudo -n on every start (the sysctl resets at reboot).
-  # Empty = leave macOS's default. klaus: 31744 for Qwen4 at a 500k context.
+  # Empty = leave macOS's default. klaus (36 GB): 31744; Qwen4 at ctx-size
+  # 262144 with the q8_0/q8_0 cache wires 28.8 GB there (2026-12-09), which is
+  # about what the default ceiling allows, so the raised value stays.
   wired_limit_mb:
     type: string
     default: ""

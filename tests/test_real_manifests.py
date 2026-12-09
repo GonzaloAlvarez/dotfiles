@@ -194,6 +194,12 @@ def test_real_llm_client_claude_template(tmp_path):
     assert all(o["label"] and o["description"] for o in picker["options"])
     by_model = {o["model"]: o for o in picker["options"]}
     # Claude rows inherit a known model's capabilities; gateway-only rows must not
+    # the picker calls out each Mac's context window ("cw")
+    assert by_model["qwen4-minerva"]["label"].endswith("(500k cw)")
+    assert by_model["qwen4-minerva-think"]["label"].endswith("(500k cw)")
+    assert by_model["qwen4-klaus"]["label"].endswith("(256k cw)")
+    assert by_model["qwen4-klaus-think"]["label"].endswith("(256k cw)")
+    assert "500k" not in by_model["qwen4-klaus"]["description"]
     assert by_model["claude-opus"]["behavesAs"] == "claude-opus-4-8"
     assert by_model["claude-sonnet"]["behavesAs"] == "claude-sonnet-4-6"
     assert "behavesAs" not in by_model["deepseek-flash"]
@@ -226,7 +232,9 @@ def test_real_llm_client_qwen_template(tmp_path):
     assert {m["envKey"] for m in entries} == {"LLM_ROUTER_API_KEY"}
     by_id = {m["id"]: m for m in entries}
     assert by_id["deepseek-flash"]["generationConfig"]["contextWindowSize"] == 1000000
-    assert by_id["qwen4-klaus"]["generationConfig"]["contextWindowSize"] == 500000
+    # klaus serves Qwen4 at 262144 (256k cw) since 2026-12-09, minerva at 500000 (500k cw)
+    assert by_id["qwen4-klaus"]["generationConfig"]["contextWindowSize"] == 262144
+    assert by_id["qwen4-klaus-think"]["generationConfig"]["contextWindowSize"] == 262144
     assert by_id["qwen4-minerva"]["generationConfig"]["contextWindowSize"] == 500000
     assert by_id["qwen-travelblock"]["generationConfig"]["contextWindowSize"] == 32768
     assert "qwen-klaus" not in by_id and "qwen-minerva" not in by_id
@@ -330,8 +338,10 @@ def test_real_llm_client_opencode_template(tmp_path):
     models = r["models"]
     for row in ("auto", "deepseek-flash", "qwen4-klaus", "qwen4-minerva", "inkling-klaus", "claude-sonnet", "nova-micro"):
         assert models[row]["tool_call"] is True
-    assert models["qwen4-klaus"]["limit"] == {"context": 500000, "output": 8192}
+    assert models["qwen4-klaus"]["limit"] == {"context": 262144, "output": 8192}
     assert models["qwen4-minerva"]["limit"] == {"context": 500000, "output": 8192}
+    assert "500k cw" in models["qwen4-minerva"]["name"] and "500k cw" in models["qwen4-minerva-think"]["name"]
+    assert "256k cw" in models["qwen4-klaus"]["name"] and "256k cw" in models["qwen4-klaus-think"]["name"]
     assert models["inkling-klaus"]["attachment"] is True and models["inkling-klaus"]["reasoning"] is True
     assert models["qwen4-klaus"]["reasoning"] is False and "qwen-klaus" not in models
 
@@ -412,8 +422,8 @@ def test_real_llm_client_qwen4_and_ergo_rows_and_direct_aliases_45(tmp_path):
     qsrc = "bundles/llm.client/files/qwen-settings.json.j2"
     qwen = json.loads(_render_real("llm.client", qsrc, {}, LINUX, tmp_path))
     by_id = {p["id"]: p for p in qwen["modelProviders"]["openai"]}
-    assert by_id["qwen4-klaus"]["generationConfig"]["contextWindowSize"] == 500000
-    assert by_id["qwen4-klaus-think"]["generationConfig"]["contextWindowSize"] == 500000
+    assert by_id["qwen4-klaus"]["generationConfig"]["contextWindowSize"] == 262144
+    assert by_id["qwen4-klaus-think"]["generationConfig"]["contextWindowSize"] == 262144
     assert by_id["ergo"]["generationConfig"]["contextWindowSize"] == 1000000
     assert by_id["ergo"]["generationConfig"]["samplingParams"]["max_tokens"] == 32768
 
@@ -431,7 +441,7 @@ def test_real_llm_client_qwen4_and_ergo_rows_and_direct_aliases_45(tmp_path):
     oc = json.loads(_render_real("llm.client", osrc, {}, LINUX, tmp_path))
     models = oc["provider"]["llmrouter"]["models"]
     assert models["qwen4-klaus"]["attachment"] is True and models["qwen4-klaus"]["reasoning"] is False
-    assert models["qwen4-klaus"]["limit"] == {"context": 500000, "output": 8192}
+    assert models["qwen4-klaus"]["limit"] == {"context": 262144, "output": 8192}
     assert models["qwen4-klaus-think"]["reasoning"] is True
     assert models["ergo"]["limit"] == {"context": 1000000, "output": 32768}
     assert models["ergo"]["reasoning"] is True and models["ergo"]["attachment"] is False

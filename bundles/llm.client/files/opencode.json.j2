@@ -5,7 +5,9 @@
     as that generation runs — raise both to local_timeout_ms (provider-wide). -#}
 {#- id, display name, context, max output, reasoning, image input — mirrors
     cn-llmrouter/config.yaml and the qwen/claude templates in this bundle.
-    tool_call is true for every row (the router rows all take tools). -#}
+    tool_call is true for every row (the router rows all take tools).
+    "cw" in a name = the context window that box serves: minerva 500000,
+    klaus 262144 (256k) since 2026-12-09. -#}
 {%- set rows = [
   ["auto",                   "Auto (local Qwen easy turns, DeepSeek hard ones)", 32768,   8192,  false, false],
   ["auto-claude",            "Auto (hard turns on Claude Sonnet)",               32768,   8192,  false, false],
@@ -13,10 +15,10 @@
   ["qwen-local",             "Qwen (local pool: Qwen4 on the Macs, Qwen3.8 on travelblock)", 32768, 8192, false, false],
   ["qwen-think",             "Qwen thinking (local pool)",                       32768,   8192,  true,  false],
   ["inkling-klaus",          "Inkling 2 Mini on klaus (vision)",                 65536,   8192,  true,  true],
-  ["qwen4-klaus",            "Qwen4 35B-A3B on klaus (vision)",                  500000,  8192,  false, true],
-  ["qwen4-klaus-think",      "Qwen4 35B-A3B thinking on klaus (vision)",         500000,  8192,  true,  true],
-  ["qwen4-minerva",          "Qwen4 35B-A3B on minerva (vision)",                500000,  8192,  false, true],
-  ["qwen4-minerva-think",    "Qwen4 35B-A3B thinking on minerva (vision)",       500000,  8192,  true,  true],
+  ["qwen4-klaus",            "Qwen4 35B-A3B on klaus (256k cw, vision)",         262144,  8192,  false, true],
+  ["qwen4-klaus-think",      "Qwen4 35B-A3B thinking on klaus (256k cw, vision)", 262144, 8192,  true,  true],
+  ["qwen4-minerva",          "Qwen4 35B-A3B on minerva (500k cw, vision)",       500000,  8192,  false, true],
+  ["qwen4-minerva-think",    "Qwen4 35B-A3B thinking on minerva (500k cw, vision)", 500000, 8192, true,  true],
   ["inkling-minerva",        "Inkling 2 Mini Unbound on minerva (vision)",       32768,   8192,  true,  true],
   ["qwen-travelblock",       "Qwen3.8-27B on travelblock",                       32768,   8192,  false, false],
   ["qwen-travelblock-think", "Qwen3.8-27B thinking on travelblock",              32768,   8192,  true,  false],

@@ -1,5 +1,6 @@
 {%- set router = vars.router_url ~ "/v1" -%}
-{#- id, context window, max_tokens — mirrors cn-llmrouter/config.yaml -#}
+{#- id, context window, max_tokens — mirrors cn-llmrouter/config.yaml
+    (minerva serves Qwen4 at 500000 = "500k cw", klaus at 262144 = "256k cw") -#}
 {%- set rows = [
   ["auto",                   32768,   8192],
   ["auto-claude",            32768,   8192],
@@ -7,8 +8,8 @@
   ["qwen-local",             32768,   8192],
   ["qwen-think",             32768,   8192],
   ["inkling-klaus",          65536,   8192],
-  ["qwen4-klaus",            500000,  8192],
-  ["qwen4-klaus-think",      500000,  8192],
+  ["qwen4-klaus",            262144,  8192],
+  ["qwen4-klaus-think",      262144,  8192],
   ["qwen4-minerva",          500000,  8192],
   ["qwen4-minerva-think",    500000,  8192],
   ["inkling-minerva",        32768,   8192],

@@ -199,6 +199,8 @@ def test_real_llm_client_claude_template(tmp_path):
     assert by_model["qwen4-minerva-think"]["label"].endswith("(500k cw)")
     assert by_model["qwen4-klaus"]["label"].endswith("(256k cw)")
     assert by_model["qwen4-klaus-think"]["label"].endswith("(256k cw)")
+    assert by_model["qwen-minerva"]["label"] == "Qwen3.8-27B on minerva (256k cw)"
+    assert by_model["qwen-minerva-think"]["label"].endswith("(256k cw)")
     assert "500k" not in by_model["qwen4-klaus"]["description"]
     assert by_model["claude-opus"]["behavesAs"] == "claude-opus-4-8"
     assert by_model["claude-sonnet"]["behavesAs"] == "claude-sonnet-4-6"
@@ -237,7 +239,10 @@ def test_real_llm_client_qwen_template(tmp_path):
     assert by_id["qwen4-klaus-think"]["generationConfig"]["contextWindowSize"] == 262144
     assert by_id["qwen4-minerva"]["generationConfig"]["contextWindowSize"] == 500000
     assert by_id["qwen-travelblock"]["generationConfig"]["contextWindowSize"] == 32768
-    assert "qwen-klaus" not in by_id and "qwen-minerva" not in by_id
+    # Qwen3.8-27B is back on minerva (2026-12-11) at its native 262144 window; klaus has no Qwen3.8 row
+    assert "qwen-klaus" not in by_id
+    assert by_id["qwen-minerva"]["generationConfig"]["contextWindowSize"] == 262144
+    assert by_id["qwen-minerva-think"]["generationConfig"]["contextWindowSize"] == 262144
     assert by_id["nova-2-lite"]["generationConfig"]["contextWindowSize"] == 1000000
     assert doc["primaryModel"] == "auto"
     assert doc["model"] == {"name": "auto", "baseUrl": "https://llmrouter.lab.gn.al/v1"}

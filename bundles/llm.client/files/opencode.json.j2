@@ -7,7 +7,9 @@
     cn-llmrouter/config.yaml and the qwen/claude templates in this bundle.
     tool_call is true for every row (the router rows all take tools).
     "cw" in a name = the context window that box serves: minerva 500000,
-    klaus 262144 (256k) since 2026-12-09. -#}
+    klaus 262144 (256k) since 2026-12-09. minerva's Qwen4 rows think since
+    2026-12-11 (plain row effort low, -think row effort high), and thinking
+    counts against max output, hence 32768 there instead of 8192. -#}
 {%- set rows = [
   ["auto",                   "Auto (local Qwen easy turns, DeepSeek hard ones)", 32768,   8192,  false, false],
   ["auto-claude",            "Auto (hard turns on Claude Sonnet)",               32768,   8192,  false, false],
@@ -17,8 +19,8 @@
   ["inkling-klaus",          "Inkling 2 Mini on klaus (vision)",                 65536,   8192,  true,  true],
   ["qwen4-klaus",            "Qwen4 35B-A3B on klaus (256k cw, vision)",         262144,  8192,  false, true],
   ["qwen4-klaus-think",      "Qwen4 35B-A3B thinking on klaus (256k cw, vision)", 262144, 8192,  true,  true],
-  ["qwen4-minerva",          "Qwen4 35B-A3B on minerva (500k cw, vision)",       500000,  8192,  false, true],
-  ["qwen4-minerva-think",    "Qwen4 35B-A3B thinking on minerva (500k cw, vision)", 500000, 8192, true,  true],
+  ["qwen4-minerva",          "Qwen4 35B-A3B on minerva (500k cw, vision)",       500000,  32768, true,  true],
+  ["qwen4-minerva-think",    "Qwen4 35B-A3B thinking on minerva (500k cw, vision)", 500000, 32768, true, true],
   ["qwen-minerva",           "Qwen3.8-27B on minerva (256k cw)",                 262144,  8192,  false, false],
   ["qwen-minerva-think",     "Qwen3.8-27B thinking on minerva (256k cw)",        262144,  8192,  true,  false],
   ["inkling-minerva",        "Inkling 2 Mini Unbound on minerva (vision)",       32768,   8192,  true,  true],

@@ -238,6 +238,9 @@ def test_real_llm_client_qwen_template(tmp_path):
     assert by_id["qwen4-klaus"]["generationConfig"]["contextWindowSize"] == 262144
     assert by_id["qwen4-klaus-think"]["generationConfig"]["contextWindowSize"] == 262144
     assert by_id["qwen4-minerva"]["generationConfig"]["contextWindowSize"] == 500000
+    assert by_id["qwen4-minerva"]["generationConfig"]["samplingParams"]["max_tokens"] == 32768
+    assert by_id["qwen4-minerva-think"]["generationConfig"]["samplingParams"]["max_tokens"] == 32768
+    assert by_id["qwen4-klaus"]["generationConfig"]["samplingParams"]["max_tokens"] == 8192
     assert by_id["qwen-travelblock"]["generationConfig"]["contextWindowSize"] == 32768
     # Qwen3.8-27B is back on minerva (2026-12-11) at its native 262144 window; klaus has no Qwen3.8 row
     assert "qwen-klaus" not in by_id
@@ -344,7 +347,10 @@ def test_real_llm_client_opencode_template(tmp_path):
     for row in ("auto", "deepseek-flash", "qwen4-klaus", "qwen4-minerva", "inkling-klaus", "claude-sonnet", "nova-micro"):
         assert models[row]["tool_call"] is True
     assert models["qwen4-klaus"]["limit"] == {"context": 262144, "output": 8192}
-    assert models["qwen4-minerva"]["limit"] == {"context": 500000, "output": 8192}
+    # minerva's Qwen4 rows think since 2026-12-11 (plain = effort low, -think = high): 32768 output, both reasoning rows
+    assert models["qwen4-minerva"]["limit"] == {"context": 500000, "output": 32768}
+    assert models["qwen4-minerva-think"]["limit"] == {"context": 500000, "output": 32768}
+    assert models["qwen4-minerva"]["reasoning"] is True and models["qwen4-minerva-think"]["reasoning"] is True
     assert "500k cw" in models["qwen4-minerva"]["name"] and "500k cw" in models["qwen4-minerva-think"]["name"]
     assert "256k cw" in models["qwen4-klaus"]["name"] and "256k cw" in models["qwen4-klaus-think"]["name"]
     assert models["inkling-klaus"]["attachment"] is True and models["inkling-klaus"]["reasoning"] is True

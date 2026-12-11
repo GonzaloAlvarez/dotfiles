@@ -92,6 +92,12 @@ variables:
     default: ""
   # e.g. 'chat-template-kwargs={"enable_thinking":false} temp=0.7 top-p=0.8'
   # — no spaces inside a token, no single quotes (the config is sourced by bash).
+  # Qwen4-35B-A3B: do not serve an alias used for agent work with reasoning=off —
+  # with thinking off it answers as if the conversation had just started (klaus,
+  # 2026-12-11: an earlier turn was used in 6-8 of 16 tries, 16 of 16 at effort low
+  # or high). minerva since that day: model_args reasoning-effort=low and
+  # model2_args reasoning-effort=high, both with the thinking sampling
+  # (temp=1.0 top-p=0.95 top-k=20 min-p=0, no presence penalty).
   model_args:
     type: string
     default: ""

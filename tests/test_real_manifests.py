@@ -149,6 +149,8 @@ def test_real_llm_client_bundle_shape():
     assert b.requires_kauket == []
     assert b.variables["router_url"].default == "https://llmrouter.lab.gn.al"
     assert b.variables["default_model"].default == "auto"
+    # OpenCode follows default_model unless a machine sets its own
+    assert b.variables["opencode_model"].default == ""
     # direct llama-server entries are opt-in (offline use)
     assert b.variables["local_host"].default == ""
     assert b.variables["local_alias"].default == "qwen3.8-27b-code"
@@ -361,6 +363,17 @@ def test_real_llm_client_opencode_template(tmp_path):
         {"local_host": "127.0.0.1", "local_alias3": "inkling-2-mini", "default_model": "qwen4-klaus"},
         DARWIN, tmp_path))
     assert direct["model"] == "llmrouter/qwen4-klaus"
+
+    # opencode_model moves OpenCode alone: it wins over default_model here and
+    # leaves the Claude Code and qwen-code defaults where default_model put them
+    own = {"opencode_model": "qwen4-minerva-think", "default_model": "deepseek-flash"}
+    assert json.loads(_render_real("llm.client", src, own, LINUX, tmp_path))["model"] == "llmrouter/qwen4-minerva-think"
+    claude = json.loads(_render_real(
+        "llm.client", "bundles/llm.client/files/claude-settings.json.j2", own, LINUX, tmp_path))
+    assert claude["env"]["ANTHROPIC_MODEL"] == "deepseek-flash"
+    qwen = json.loads(_render_real(
+        "llm.client", "bundles/llm.client/files/qwen-settings.json.j2", own, LINUX, tmp_path))
+    assert qwen["primaryModel"] == "deepseek-flash"
     local = direct["provider"]["local"]
     assert local["options"]["baseURL"] == "http://127.0.0.1:8080/v1"
     assert local["options"]["headerTimeout"] == 1800000

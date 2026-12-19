@@ -43,7 +43,7 @@
 {
   "autoupdate": false,
   "share": "disabled",
-  "model": {{ ("llmrouter/" ~ vars.default_model) | tojson }},
+  "model": {{ ("llmrouter/" ~ (vars.opencode_model or vars.default_model)) | tojson }},
   "small_model": {{ ("llmrouter/" ~ vars.small_model) | tojson }},
   "provider": {
     "llmrouter": {

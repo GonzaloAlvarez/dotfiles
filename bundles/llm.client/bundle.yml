@@ -46,6 +46,13 @@ variables:
   default_model:
     type: string
     default: auto
+  # OpenCode's own startup model, for a machine where it should differ from
+  # the other CLIs (klaus: qwen4-minerva-think). Empty = default_model.
+  # OpenCode's TUI takes this config key over its "last used" list, so it is
+  # what every new session, the web UI and the phone app start on.
+  opencode_model:
+    type: string
+    default: ""
   # OpenCode's small_model (titles, summaries) — the counterpart of Claude
   # Code's ANTHROPIC_DEFAULT_HAIKU_MODEL, which the claude template pins to
   # deepseek-flash as well.

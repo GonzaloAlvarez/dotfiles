@@ -6,8 +6,9 @@ description: >
   `localllm --version` once so gear lazy-installs it. Bind 127.0.0.1 serves
   this machine only; --set bind=0.0.0.0 serves remote clients (see the
   client bundle llm.client and its local_host variable). Setting any of
-  model2_alias … model5_alias switches the wrapper to llama-server ROUTER
-  mode: up to five model ids from one process — slot 1's GGUF under another
+  model2_alias … model7_alias switches the wrapper to llama-server ROUTER
+  mode: up to seven model ids from one process (slots 6-7 need gear
+  localllm 1.7.0) — slot 1's GGUF under another
   alias with different options when modelN_file is empty, or their own
   GGUF. Per-alias llama-server options go in model_args / model2_args … as
   space-separated key=value tokens (long flag names, no dashes).
@@ -156,6 +157,37 @@ variables:
   model5_args:
     type: string
     default: ""
+  # Slots 6-7 (gear localllm 1.7.0), same contract as slots 3-5.
+  model6_hf_repo:
+    type: string
+    default: ""
+  model6_file:
+    type: string
+    default: ""
+  model6_sha256:
+    type: string
+    default: ""
+  model6_alias:
+    type: string
+    default: ""
+  model6_args:
+    type: string
+    default: ""
+  model7_hf_repo:
+    type: string
+    default: ""
+  model7_file:
+    type: string
+    default: ""
+  model7_sha256:
+    type: string
+    default: ""
+  model7_alias:
+    type: string
+    default: ""
+  model7_args:
+    type: string
+    default: ""
   # Multi-part GGUFs in a repo subfolder (gear localllm 1.6.0): model*_hf_dir
   # is the subfolder the slot's file is fetched from (URL only; every file
   # lands flat in the models dir, where llama-server finds sibling parts by
@@ -191,6 +223,18 @@ variables:
   model5_shards:
     type: string
     default: ""
+  model6_hf_dir:
+    type: string
+    default: ""
+  model6_shards:
+    type: string
+    default: ""
+  model7_hf_dir:
+    type: string
+    default: ""
+  model7_shards:
+    type: string
+    default: ""
   # Optional vision projector per slot (file name in that slot's HF repo +
   # its sha256); empty = text only (single mode passes --no-mmproj).
   model_mmproj_file:
@@ -221,6 +265,18 @@ variables:
     type: string
     default: ""
   model5_mmproj_sha256:
+    type: string
+    default: ""
+  model6_mmproj_file:
+    type: string
+    default: ""
+  model6_mmproj_sha256:
+    type: string
+    default: ""
+  model7_mmproj_file:
+    type: string
+    default: ""
+  model7_mmproj_sha256:
     type: string
     default: ""
   # Space-separated NAME=VALUE pairs exported before llama-server starts,

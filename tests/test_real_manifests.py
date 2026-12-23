@@ -203,6 +203,9 @@ def test_real_llm_client_claude_template(tmp_path):
     assert by_model["qwen4-klaus-think"]["label"].endswith("(256k cw)")
     assert by_model["qwen-minerva"]["label"] == "Qwen3.8-27B on minerva (256k cw)"
     assert by_model["qwen-minerva-think"]["label"].endswith("(256k cw)")
+    # Mistral 5 Nano on minerva since 2026-12-23: 131072 window ("128k cw")
+    assert by_model["mistral5-minerva"]["label"] == "Mistral 5 Nano on minerva (128k cw)"
+    assert by_model["mistral5-minerva-think"]["label"].endswith("(128k cw)")
     assert "500k" not in by_model["qwen4-klaus"]["description"]
     assert by_model["claude-opus"]["behavesAs"] == "claude-opus-4-8"
     assert by_model["claude-sonnet"]["behavesAs"] == "claude-sonnet-4-6"
@@ -248,6 +251,10 @@ def test_real_llm_client_qwen_template(tmp_path):
     assert "qwen-klaus" not in by_id
     assert by_id["qwen-minerva"]["generationConfig"]["contextWindowSize"] == 262144
     assert by_id["qwen-minerva-think"]["generationConfig"]["contextWindowSize"] == 262144
+    # Mistral 5 Nano on minerva: 131072 window, 32768 output (it drafts long answers in its reasoning)
+    for row in ("mistral5-minerva", "mistral5-minerva-think"):
+        assert by_id[row]["generationConfig"]["contextWindowSize"] == 131072
+        assert by_id[row]["generationConfig"]["samplingParams"]["max_tokens"] == 32768
     assert by_id["nova-2-lite"]["generationConfig"]["contextWindowSize"] == 1000000
     assert doc["primaryModel"] == "auto"
     assert doc["model"] == {"name": "auto", "baseUrl": "https://llmrouter.lab.gn.al/v1"}
@@ -355,6 +362,11 @@ def test_real_llm_client_opencode_template(tmp_path):
     assert models["qwen4-minerva"]["reasoning"] is True and models["qwen4-minerva-think"]["reasoning"] is True
     assert "500k cw" in models["qwen4-minerva"]["name"] and "500k cw" in models["qwen4-minerva-think"]["name"]
     assert "256k cw" in models["qwen4-klaus"]["name"] and "256k cw" in models["qwen4-klaus-think"]["name"]
+    # Mistral 5 Nano on minerva: text only (no projector fits beside the weights), thinks on both rows
+    for row in ("mistral5-minerva", "mistral5-minerva-think"):
+        assert models[row]["limit"] == {"context": 131072, "output": 32768}
+        assert models[row]["reasoning"] is True and models[row]["attachment"] is False and models[row]["tool_call"] is True
+        assert "128k cw" in models[row]["name"]
     assert models["inkling-klaus"]["attachment"] is True and models["inkling-klaus"]["reasoning"] is True
     assert models["qwen4-klaus"]["reasoning"] is False and "qwen-klaus" not in models
 
@@ -429,6 +441,39 @@ def test_real_localllm_config_template_slots45_shards(tmp_path):
     assert "MODEL5_ALIAS=qwen4-35b-a3b-think\n" in five
     assert "MODEL5_ARGS='reasoning-effort=low temp=1.0'\n" in five
     assert "MODEL5_SHARDS='" + shard + "'\n" in five
+
+
+def test_real_localllm_server_slots67(tmp_path):
+    bundles = manifest.load_bundles(REPO)
+    b = bundles["localllm.server"]
+    # slots 6/7 (gear localllm 1.7.0) are opt-in; defaults change nothing on existing boxes
+    for n in (6, 7):
+        for key in ("hf_repo", "file", "sha256", "alias", "args", "hf_dir", "shards", "mmproj_file", "mmproj_sha256"):
+            assert b.variables["model%d_%s" % (n, key)].default == "", (n, key)
+    src = "bundles/localllm.server/files/localllm-config.j2"
+    empty = _render_real("localllm.server", src, {}, DARWIN, tmp_path).decode()
+    for line in ("MODEL6_ALIAS=\n", "MODEL7_ALIAS=\n", "MODEL6_ARGS=''\n", "MODEL7_ARGS=''\n",
+                 "MODEL6_MMPROJ_FILE=\n", "MODEL7_HF_DIR=\n", "MODEL7_SHARDS=''\n"):
+        assert line in empty, line
+    gguf = "NemoChonk-Nano-95B-A7B-Preview-UD-Q2_K_XL.gguf"
+    sha = "fd09188dc98e3e33729367362be9d7287440c0c5a727de7b8f621d54efbad329"
+    seven = _render_real(
+        "localllm.server", src,
+        {"model2_alias": "qwen4-35b-a3b-think",
+         "model6_hf_repo": "unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF", "model6_file": gguf, "model6_sha256": sha,
+         "model6_alias": "mistral5-nano",
+         "model6_args": "spec-type=none reasoning-effort=low temp=1.0 top-p=1.0 top-k=0 min-p=0.005 ctx-size=131072",
+         "model7_hf_repo": "unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF", "model7_file": gguf, "model7_sha256": sha,
+         "model7_alias": "mistral5-nano-think",
+         "model7_args": "spec-type=none reasoning-effort=high temp=1.0 top-p=1.0 top-k=0 min-p=0.005 ctx-size=131072"},
+        DARWIN, tmp_path,
+    ).decode()
+    assert "MODEL6_HF_REPO=unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF\n" in seven
+    assert "MODEL6_FILE=" + gguf + "\n" in seven and "MODEL6_SHA256=" + sha + "\n" in seven
+    assert "MODEL6_ALIAS=mistral5-nano\n" in seven and "MODEL7_ALIAS=mistral5-nano-think\n" in seven
+    assert "MODEL6_ARGS='spec-type=none reasoning-effort=low temp=1.0 top-p=1.0 top-k=0 min-p=0.005 ctx-size=131072'\n" in seven
+    assert "MODEL7_ARGS='spec-type=none reasoning-effort=high temp=1.0 top-p=1.0 top-k=0 min-p=0.005 ctx-size=131072'\n" in seven
+    assert "MODEL6_MMPROJ_FILE=\n" in seven
 
 
 def test_real_llm_client_qwen4_and_ergo_rows_and_direct_aliases_45(tmp_path):

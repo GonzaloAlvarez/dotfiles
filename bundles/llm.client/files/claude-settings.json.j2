@@ -25,6 +25,8 @@
       { "model": "qwen-minerva",     "label": "Qwen3.8-27B on minerva (256k cw)", "description": "Unsloth UD-Q6_K; dense 27B, so several times slower than Qwen4; 256k context window (the model's maximum); reasoning off; kept beside Qwen4 for comparison" },
       { "model": "qwen-minerva-think", "label": "Qwen3.8-27B thinking on minerva (256k cw)", "description": "same model, reasoning effort low; 256k context window" },
       { "model": "inkling-minerva",  "label": "Inkling 2 Mini Unbound on minerva", "description": "nokeepai Unbound (abliterated) v2-Q4_K_M; vision + tools; 32k context, low reasoning; on demand" },
+      { "model": "mistral5-minerva", "label": "Mistral 5 Nano on minerva (128k cw)", "description": "NemoChonk 95B MoE, 7B active; Unsloth UD-Q2_K_XL (2-bit, the largest that fits 48 GB); tools, no vision; reasoning effort low; about half Qwen4's speed; 128k context window; on demand, fills minerva's memory while loaded" },
+      { "model": "mistral5-minerva-think", "label": "Mistral 5 Nano thinking on minerva (128k cw)", "description": "same model, reasoning effort high (the model's default; the template accepts low/high/max); 128k context window" },
       { "model": "qwen-travelblock", "label": "Qwen3.8-27B on travelblock", "description": "32k context; always on at home, roams" },
       { "model": "gpt-5.5",          "label": "GPT-5.5 (Bedrock)",       "description": "native Chat Completions on bedrock-runtime" },
       { "model": "ergo",             "label": "Ergo 1.0 (Bedrock)",      "description": "Amazon Ergo, 1.1T MoE / 55B active; always reasons; 1M context, 128k output; $1.10/$3.30 per 1M tokens" },
